@@ -1,0 +1,252 @@
+{
+  "info": {
+    "name": "Department Expense Approval System",
+    "description": "Import this collection in Postman. Start backend first using ./mvnw spring-boot:run. Default baseUrl is http://localhost:8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "claimId", "value": "1" },
+    { "key": "budgetId", "value": "1" },
+    { "key": "month", "value": "7" },
+    { "key": "year", "value": "2026" },
+    { "key": "department", "value": "IT" }
+  ],
+  "item": [
+    {
+      "name": "Meta",
+      "item": [
+        {
+          "name": "Get Departments Categories Statuses",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/meta"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Budgets",
+      "item": [
+        {
+          "name": "Create Budget",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) { pm.collectionVariables.set('budgetId', pm.response.json().id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department\": \"IT\",\n  \"month\": 7,\n  \"year\": 2026,\n  \"budgetAmount\": 20000\n}"
+            },
+            "url": "{{baseUrl}}/api/budgets"
+          }
+        },
+        {
+          "name": "Get All Budgets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/budgets"
+          }
+        },
+        {
+          "name": "Update Budget",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department\": \"IT\",\n  \"month\": 7,\n  \"year\": 2026,\n  \"budgetAmount\": 25000\n}"
+            },
+            "url": "{{baseUrl}}/api/budgets/{{budgetId}}"
+          }
+        },
+        {
+          "name": "Delete Budget",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/budgets/{{budgetId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Claims",
+      "item": [
+        {
+          "name": "Submit Claim",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) { pm.collectionVariables.set('claimId', pm.response.json().id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeName\": \"Harsh Agarwal\",\n  \"department\": \"IT\",\n  \"expenseCategory\": \"TRAVEL\",\n  \"amount\": 3000,\n  \"expenseDate\": \"2026-07-01\",\n  \"description\": \"Client meeting travel expense\"\n}"
+            },
+            "url": "{{baseUrl}}/api/claims"
+          }
+        },
+        {
+          "name": "Get All Claims",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/claims"
+          }
+        },
+        {
+          "name": "Get Claim By Id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/claims/{{claimId}}"
+          }
+        },
+        {
+          "name": "Approve Claim",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewRemark\": \"Approved. Valid business expense.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/claims/{{claimId}}/approve"
+          }
+        },
+        {
+          "name": "Reject Claim",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewRemark\": \"Bill not attached.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/claims/{{claimId}}/reject"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filters and Summary",
+      "item": [
+        {
+          "name": "Filter Claims By Department Status Category Month Year",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/claims?department=IT&status=PENDING&category=TRAVEL&month={{month}}&year={{year}}"
+          }
+        },
+        {
+          "name": "Search Claims",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/claims?search=Harsh"
+          }
+        },
+        {
+          "name": "Monthly Finance Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/summary?department={{department}}&month={{month}}&year={{year}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation Negative Tests",
+      "item": [
+        {
+          "name": "Invalid Claim - Future Date",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeName\": \"Future Test\",\n  \"department\": \"IT\",\n  \"expenseCategory\": \"TRAVEL\",\n  \"amount\": 1000,\n  \"expenseDate\": \"2099-01-01\",\n  \"description\": \"Future date validation test\"\n}"
+            },
+            "url": "{{baseUrl}}/api/claims"
+          }
+        },
+        {
+          "name": "Invalid Claim - Bad Employee Name",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeName\": \"H123\",\n  \"department\": \"IT\",\n  \"expenseCategory\": \"TRAVEL\",\n  \"amount\": 1000,\n  \"expenseDate\": \"2026-07-01\",\n  \"description\": \"Invalid employee name test\"\n}"
+            },
+            "url": "{{baseUrl}}/api/claims"
+          }
+        },
+        {
+          "name": "Invalid Claim - Short Description",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeName\": \"Harsh Agarwal\",\n  \"department\": \"IT\",\n  \"expenseCategory\": \"TRAVEL\",\n  \"amount\": 1000,\n  \"expenseDate\": \"2026-07-01\",\n  \"description\": \"Short\"\n}"
+            },
+            "url": "{{baseUrl}}/api/claims"
+          }
+        },
+        {
+          "name": "Reject Without Proper Remark",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewRemark\": \"No\"\n}"
+            },
+            "url": "{{baseUrl}}/api/claims/{{claimId}}/reject"
+          }
+        },
+        {
+          "name": "Invalid Budget - Duplicate Budget",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department\": \"IT\",\n  \"month\": 7,\n  \"year\": 2026,\n  \"budgetAmount\": 20000\n}"
+            },
+            "url": "{{baseUrl}}/api/budgets"
+          }
+        },
+        {
+          "name": "Invalid Budget Update - Less Than Approved Expense",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department\": \"IT\",\n  \"month\": 7,\n  \"year\": 2026,\n  \"budgetAmount\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/budgets/{{budgetId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
